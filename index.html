@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirim Pesan Cinta ❤️</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #0a0a20;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Bintang Background */
+        #stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+        
+        /* Container utama */
+        .container {
+            background: rgba(15, 15, 35, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff7eb3, #65c7f7, #9dffb0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(101, 199, 247, 0.3);
+        }
+        
+        .header p {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+        
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #65c7f7;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(101, 199, 247, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #65c7f7;
+            box-shadow: 0 0 15px rgba(101, 199, 247, 0.5);
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Tombol Kirim */
+        .btn-send {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ff4d8d, #ff3063);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+        
+        .btn-send:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 48, 99, 0.4);
+        }
+        
+        .btn-send:active {
+            transform: translateY(1px);
+        }
+        
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 32, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loading-heart {
+            font-size: 8rem;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            margin-bottom: 30px;
+            color: #ff3063;
+            text-shadow: 0 0 30px rgba(255, 48, 99, 0.7);
+        }
+        
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+            15% {
+                transform: scale(1.3);
+            }
+            30% {
+                transform: scale(1);
+            }
+            45% {
+                transform: scale(1.3);
+            }
+            60% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .loading-text {
+            font-size: 1.8rem;
+            color: #65c7f7;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        
+        /* Responsif */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .loading-heart {
+                font-size: 6rem;
+            }
+            
+            .loading-text {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .footer {
+            margin-top: 25px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .warning {
+            color: #ff9d4d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .example {
+            color: #65c7f7;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            background: rgba(101, 199, 247, 0.1);
+            padding: 8px;
+            border-radius: 6px;
+            border-left: 3px solid #65c7f7;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #65c7f7;
+        }
+        
+        .input-with-icon input {
+            padding-left: 45px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background bintang -->
+    <div id="stars"></div>
+    
+    <!-- Container utama -->
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-heart"></i> Kirim Pesan Cinta</h1>
+            <p>Ungkapkan perasaanmu dengan persentase cinta yang tulus</p>
+        </div>
+        
+        <form id="loveForm">
+            <div class="form-group">
+                <label for="percentage">Persentase Cinta (1-100%)</label>
+                <input type="number" id="percentage" class="form-control" placeholder="Masukkan persentase cinta (1-100)" min="1" max="100" required>
+                <div class="warning">* Pastikan memasukkan angka antara 1-100</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="name">Nama Kamu</label>
+                <input type="text" id="name" class="form-control" placeholder="Masukkan nama kamu" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phoneNumber">Nomor WhatsApp Tujuan</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-phone"></i>
+                    <input type="text" id="phoneNumber" class="form-control" placeholder="Contoh: 6282351667537" required>
+                </div>
+                <div class="example">
+                    Format: 62xxxxxxxxxxx (tanpa + dan spasi)<br>
+                    Contoh: 6282351667537
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-send">
+                <i class="fas fa-paper-plane"></i> Kirim Pesan Cinta
+            </button>
+        </form>
+        
+        <div class="footer">
+            <p>Pesan akan dikirim ke WhatsApp dengan format khusus</p>
+        </div>
+    </div>
+    
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-heart">❤️</div>
+        <div class="loading-text">Menganalisis Rasa Cinta...</div>
+    </div>
+
+    <script>
+        // Membuat bintang di background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Ukuran acak antara 1-3px
+                const size = Math.random() * 2 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // Posisi acak
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // Kecerahan acak
+                star.style.opacity = Math.random() * 0.8 + 0.2;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Validasi nomor telepon
+        function validatePhoneNumber(phone) {
+            // Hapus karakter selain angka
+            const cleanPhone = phone.replace(/\D/g, '');
+            
+            // Cek panjang minimal
+            if (cleanPhone.length < 10) {
+                return { isValid: false, message: "Nomor telepon terlalu pendek" };
+            }
+            
+            // Cek format (harus dimulai dengan 62 untuk Indonesia)
+            if (!cleanPhone.startsWith('62')) {
+                return { 
+                    isValid: false, 
+                    message: "Format nomor harus diawali dengan 62 (contoh: 6282351667537)" 
+                };
+            }
+            
+            return { isValid: true, cleanNumber: cleanPhone };
+        }
+        
+        // Menangani pengiriman form
+        document.getElementById('loveForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const percentage = document.getElementById('percentage').value;
+            const name = document.getElementById('name').value.trim();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            
+            // Validasi persentase
+            if (percentage < 1 || percentage > 100) {
+                alert('Masukkan persentase antara 1-100%');
+                return;
+            }
+            
+            // Validasi nama
+            if (!name) {
+                alert('Masukkan nama kamu');
+                return;
+            }
+            
+            // Validasi nomor telepon
+            const phoneValidation = validatePhoneNumber(phoneNumber);
+            if (!phoneValidation.isValid) {
+                alert(phoneValidation.message);
+                return;
+            }
+            
+            // Tampilkan loading
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('active');
+            
+            // Setelah 3 detik, redirect ke WhatsApp
+            setTimeout(() => {
+                const message = `Haii.....😣 ${name}! Aku Suka Kamu💚 Sangat Suka, Aku Cinta Kamu💚💚❤️, Sangat Cintaaa 😣😣 Sangat!!! "${percentage}%"💚💚💚❤️`;
+                const encodedMessage = encodeURIComponent(message);
+                const whatsappURL = `https://wa.me/${phoneValidation.cleanNumber}?text=${encodedMessage}`;
+                
+                // Redirect ke WhatsApp
+                window.location.href = whatsappURL;
+                
+                // Reset form (jika user kembali ke halaman)
+                document.getElementById('loveForm').reset();
+                
+                // Sembunyikan loading setelah redirect (sebagai fallback)
+                setTimeout(() => {
+                    loadingOverlay.classList.remove('active');
+                }, 2000);
+                
+            }, 3000); // 3 detik loading
+        });
+        
+        // Inisialisasi bintang saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', createStars);
+        
+        // Format input nomor telepon saat ketik
+        document.getElementById('phoneNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            
+            // Jika dimulai dengan 0, ganti dengan 62
+            if (value.startsWith('0')) {
+                value = '62' + value.substring(1);
+            }
+            
+            // Jika dimulai dengan +62, hapus tanda +
+            if (value.startsWith('+62')) {
+                value = '62' + value.substring(3);
+            }
+            
+            // Jika dimulai dengan 8 (tanpa 62), tambahkan 62
+            if (value.startsWith('8') && !value.startsWith('62')) {
+                value = '62' + value;
+            }
+            
+            e.target.value = value;
+        });
+        
+        // Placeholder animasi untuk input persentase
+        const percentageInput = document.getElementById('percentage');
+        const percentagePlaceholders = [
+            "Masukkan persentase cinta (1-100)",
+            "Contoh: 75",
+            "Berapa % cintamu?",
+            "Masukkan angka 1-100"
+        ];
+        
+        let phIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let isPaused = false;
+        let placeholderSpeed = 100;
+        
+        function typePlaceholder() {
+            if (!percentageInput) return;
+            
+            const currentPlaceholder = percentagePlaceholders[phIndex];
+            
+            if (!isDeleting && charIndex <= currentPlaceholder.length) {
+                percentageInput.placeholder = currentPlaceholder.substring(0, charIndex);
+                charIndex++;
+                placeholderSpeed = 100;
+            }
+            
+            if (!isDeleting && charIndex > currentPlaceholder.length) {
+                isPaused = true;
+                placeholderSpeed = 1500; // Jeda setelah selesai mengetik
+                
+                setTimeout(() => {
+                    isPaused = false;
+                    isDeleting = true;
+                }, 1500);
+                
+                return;
+            }
+            
+            if (isDeleting && charIndex >= 0) {
+                percentageInput.placeholder = currentPlaceholder.substring(0, charIndex);
+                charIndex--;
+                placeholderSpeed = 50;
+            }
+            
+            if (isDeleting && charIndex < 0) {
+                isDeleting = false;
+                phIndex = (phIndex + 1) % percentagePlaceholders.length;
+            }
+            
+            if (!isPaused) {
+                setTimeout(typePlaceholder, placeholderSpeed);
+            }
+        }
+        
+        // Mulai animasi placeholder saat halaman dimuat
+        window.addEventListener('load', () => {
+            setTimeout(typePlaceholder, 1000);
+        });
+        
+        // Fokus ke input persentase saat diklik
+        if (percentageInput) {
+            percentageInput.addEventListener('focus', function() {
+                if (this.placeholder.includes("Contoh") || this.placeholder.includes("Masukkan")) {
+                    this.placeholder = "Masukkan persentase cinta (1-100)";
+                }
+            });
+        }
+        
+        // Validasi real-time untuk nomor telepon
+        document.getElementById('phoneNumber').addEventListener('blur', function() {
+            const phoneValidation = validatePhoneNumber(this.value);
+            
+            if (this.value && !phoneValidation.isValid) {
+                this.style.borderColor = "#ff3063";
+                this.style.boxShadow = "0 0 10px rgba(255, 48, 99, 0.5)";
+            } else {
+                this.style.borderColor = "rgba(101, 199, 247, 0.3)";
+                this.style.boxShadow = "none";
+            }
+        });
+    </script>
+</body>
+</html>
